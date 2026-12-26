@@ -22,9 +22,8 @@ namespace TwitterClone.Domain.Entities
             set { _followingId = value; }
         }
 
-        // Navigation Properties
-        public User Follower { get; set; }
-        public User Following { get; set; }
+        public User Follower { get; set; } = null!;
+        public User Following { get; set; } = null!;
 
         public override string DescribeRecord()
         {

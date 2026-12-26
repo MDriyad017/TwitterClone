@@ -42,8 +42,14 @@
         public string PasswordHash
         {
             get { return _passwordHash; }
-            set { _passwordHash = value;  }
+            set { _passwordHash = value; }
         }
+
+        public string Username { get; set; } = string.Empty;
+        public string Bio { get; set; } = string.Empty;
+        public string? AvatarUrl { get; set; } = string.Empty;
+
+        public List<UserRole> UserRoles { get; set; } = new List<UserRole>();
 
         private List<Guid> _followers = new List<Guid>();
         private List<Guid> _inComingNotifications = new List<Guid>();
@@ -56,7 +62,7 @@
 
         public void Follow(Guid userId)
         {
-            if(!_followers.Contains(userId))
+            if (!_followers.Contains(userId))
             {
                 _followers.Add(userId);
             }
@@ -64,7 +70,7 @@
 
         public void Unfollow(Guid userId)
         {
-            if(_followers.Contains(userId))
+            if (_followers.Contains(userId))
             {
                 _followers.Remove(userId);
             }
@@ -72,7 +78,7 @@
 
         public void AddNotification(Guid notificationId)
         {
-            if(!_inComingNotifications.Contains(notificationId))
+            if (!_inComingNotifications.Contains(notificationId))
             {
                 _inComingNotifications.Add(notificationId);
             }

@@ -21,6 +21,7 @@ namespace TwitterClone.Api.Controllers
             _tweetService = tweetService;
         }
 
+
         // GET /api/tweets?userId={userId}
         [HttpGet]
         [ProducesResponseType(typeof(List<TweetDto>), StatusCodes.Status200OK)]

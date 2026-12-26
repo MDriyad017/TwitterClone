@@ -23,8 +23,8 @@ namespace TwitterClone.Domain.Entities
         }
 
         // Navigation Properties
-        public User User { get; set; }
-        public Tweet Tweet { get; set; }
+        public User User { get; set; } = null!;
+        public Tweet Tweet { get; set; } = null!;
 
         public override string DescribeRecord()
         {

@@ -8,6 +8,9 @@ namespace TwitterClone.Application
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IRoleService, RoleService>();
+
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ITweetService, TweetService>();
             services.AddScoped<IBookmarkService, BookmarkService>();
@@ -16,8 +19,6 @@ namespace TwitterClone.Application
             services.AddScoped<IMessageService, MessageService>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<IRetweetService, RetweetService>();
-            services.AddScoped<IAuthService, AuthService>();
-            //services.AddScoped<ITokenService, TokenService>();
 
             return services;
         }

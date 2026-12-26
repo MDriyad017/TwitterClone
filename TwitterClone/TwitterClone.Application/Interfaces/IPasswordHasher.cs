@@ -9,7 +9,7 @@ namespace TwitterClone.Application.Interfaces
 {
     public interface IPasswordHasher
     {
+        bool VerifyPassword(UserDto user, string password, string passwordHash);
         string Hash(UserDto user, string password);
-        bool VerifyPassword(UserDto user, string passwordHash, string password);
     }
 }

@@ -1,60 +1,48 @@
-using Microsoft.EntityFrameworkCore;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Domain.Entities;
-using TwitterClone.Infrastructure.Persistence;
 
 namespace TwitterClone.Infrastructure.Repositories
 {
     public class BookmarkRepository : IBookmarkRepository
     {
-        private readonly TwitterCloneDBContext _context;
 
-        public BookmarkRepository(TwitterCloneDBContext context)
-        {
-            _context = context;
-        }
+        private readonly List<Bookmark> _bookmarks = new List<Bookmark>();
 
         public Bookmark AddBookmark(Bookmark bookmark)
         {
-            _context.Bookmarks.Add(bookmark);
-            _context.SaveChanges();
+            _bookmarks.Add(bookmark);
+
             return bookmark;
         }
 
         public bool DeleteBookmark(Bookmark bookmark)
         {
-            _context.Bookmarks.Remove(bookmark);
-            _context.SaveChanges();
-            return true;
+            return _bookmarks.Remove(bookmark);
         }
 
         public int DeleteBookmarksByUserId(Guid userId)
         {
-            return _context.Bookmarks
-                .Where(b => b.UserId == userId)
-                .ExecuteDelete();
+            return _bookmarks.RemoveAll(b => b.UserId == userId);
         }
 
         public int DeleteBookmarksByTweetId(Guid tweetId)
         {
-            return _context.Bookmarks
-                .Where(b => b.TweetId == tweetId)
-                .ExecuteDelete();
+            return _bookmarks.RemoveAll(b => b.TweetId == tweetId);
         }
 
         public Bookmark? GetBookmarkById(Guid id)
         {
-            return _context.Bookmarks.SingleOrDefault(b => b.Id == id);
+            return _bookmarks.SingleOrDefault(b => b.Id == id);
         }
 
         public Bookmark? GetBookmarkByUserAndTweet(Guid userId, Guid tweetId)
         {
-            return _context.Bookmarks.FirstOrDefault(b => b.UserId == userId && b.TweetId == tweetId);
+            return _bookmarks.FirstOrDefault(b => b.UserId == userId && b.TweetId == tweetId);
         }
 
         public List<Bookmark> GetBookmarks(Guid? userId)
         {
-            return _context.Bookmarks
+            return _bookmarks
                 .Where(b => userId == null || b.UserId == userId)
                 .ToList();
         }

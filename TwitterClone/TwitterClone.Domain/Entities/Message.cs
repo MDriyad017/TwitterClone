@@ -44,8 +44,8 @@ namespace TwitterClone.Domain.Entities
         }
 
         // Navigation Properties
-        public User Sender { get; set; }
-        public User Receiver { get; set; }
+        public User Sender { get; set; } = null!;
+        public User Receiver { get; set; } = null!;
 
         public override string DescribeRecord()
         {
