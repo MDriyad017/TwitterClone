@@ -21,7 +21,8 @@ namespace TwitterClone.Api.Controllers
             _authService = authService;
         }
 
-        [HttpPost("/login")]
+
+        [HttpPost("login")]
         [AllowAnonymous]
         public IActionResult Login([FromBody] LoginDto loginDto)
         {

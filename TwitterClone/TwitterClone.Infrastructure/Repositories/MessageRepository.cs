@@ -1,56 +1,46 @@
-using Microsoft.EntityFrameworkCore;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Domain.Entities;
-using TwitterClone.Infrastructure.Persistence;
 
 namespace TwitterClone.Infrastructure.Repositories
 {
     public class MessageRepository : IMessageRepository
     {
-        private readonly TwitterCloneDBContext _context;
 
-        public MessageRepository(TwitterCloneDBContext context)
-        {
-            _context = context;
-        }
+        private readonly List<Message> _messages = new List<Message>();
 
         public Message AddMessage(Message message)
         {
-            _context.Messages.Add(message);
-            _context.SaveChanges();
+            _messages.Add(message);
+
             return message;
         }
 
         public Message UpdateMessage(Message message)
         {
-            _context.Messages.Update(message);
-            _context.SaveChanges();
+            _messages.RemoveAll(m => m.Id == message.Id);
+            _messages.Add(message);
             return message;
         }
 
         public bool DeleteMessage(Message message)
         {
-            _context.Messages.Remove(message);
-            _context.SaveChanges();
-            return true;
+            return _messages.Remove(message);
         }
 
         // Removes the messages the user sent as well as the ones they received.
         public int DeleteMessagesByUserId(Guid userId)
         {
-            return _context.Messages
-                .Where(m => m.SenderId == userId || m.ReceiverId == userId)
-                .ExecuteDelete();
+            return _messages.RemoveAll(m => m.SenderId == userId || m.ReceiverId == userId);
         }
 
         public Message? GetMessageById(Guid id)
         {
-            return _context.Messages.SingleOrDefault(m => m.Id == id);
+            return _messages.SingleOrDefault(m => m.Id == id);
         }
 
         public List<Message> GetMessages(Guid? senderId, Guid? receiverId)
         {
-            return _context.Messages
+            return _messages
                 .Where(m => (senderId == null || m.SenderId == senderId) &&
                             (receiverId == null || m.ReceiverId == receiverId))
                 .ToList();
@@ -58,7 +48,7 @@ namespace TwitterClone.Infrastructure.Repositories
 
         public List<Message> GetConversation(Guid userId, Guid otherUserId)
         {
-            return _context.Messages
+            return _messages
                 .Where(m => (m.SenderId == userId && m.ReceiverId == otherUserId) ||
                             (m.SenderId == otherUserId && m.ReceiverId == userId))
                 .ToList();

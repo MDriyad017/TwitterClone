@@ -13,14 +13,13 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Tweet> builder)
         {
+            builder.ToTable("tweets");
             builder.HasKey(t => t.Id);
 
             builder.Property(t => t.UserId).IsRequired();
-            builder.Property(t => t.Content).IsRequired().HasMaxLength(200);
+            builder.Property(t => t.Content).IsRequired();
 
-            builder.HasOne<User>()
-                   .WithMany()
-                   .HasForeignKey(t => t.UserId);
+            builder.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).IsRequired();
         }
     }
 }

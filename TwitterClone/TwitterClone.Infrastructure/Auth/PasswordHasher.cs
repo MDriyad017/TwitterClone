@@ -11,16 +11,15 @@ namespace TwitterClone.Infrastructure.Auth
 {
     public class PasswordHasher : IPasswordHasher
     {
-        private readonly PasswordHasher<UserDto> _passwordHasher  = new PasswordHasher<UserDto>();
+        private PasswordHasher<UserDto> _passwordHasher = new PasswordHasher<UserDto>();
 
         public string Hash(UserDto user, string password)
         {
             return _passwordHasher.HashPassword(user, password);
         }
 
-        public bool VerifyPassword(UserDto user, string passwordHash, string password)
+        public bool VerifyPassword(UserDto user, string password, string passwordHash)
         {
-            // verify password.
             var result = _passwordHasher.VerifyHashedPassword(user, passwordHash, password);
 
             if(result == PasswordVerificationResult.Success)

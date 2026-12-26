@@ -1,60 +1,50 @@
 ﻿using TwitterClone.Application.Interfaces;
 using TwitterClone.Domain.Entities;
-using TwitterClone.Infrastructure.Persistence;
 
 namespace TwitterClone.Infrastructure.Repositories
 {
     public class TweetRepository : ITweetRepository
     {
-        private readonly TwitterCloneDBContext _context;
 
-        public TweetRepository(TwitterCloneDBContext context)
-        {
-            _context = context;
-        }
+        private readonly List<Tweet> _tweets = new List<Tweet>();
 
         public Tweet AddTweet(Tweet tweet)
         {
-            _context.Tweets.Add(tweet);
-            _context.SaveChanges();
+            _tweets.Add(tweet);
+
             return tweet;
         }
 
         public Tweet UpdateTweet(Tweet tweet)
         {
-            _context.Tweets.Update(tweet);
-            _context.SaveChanges();
+            _tweets.RemoveAll(t => t.Id == tweet.Id);
+            _tweets.Add(tweet);
             return tweet;
         }
 
         public bool DeleteTweet(Tweet tweet)
         {
-            _context.Tweets.Remove(tweet);
-            _context.SaveChanges();
-            return true;
+            return _tweets.Remove(tweet);
         }
 
         public int DeleteTweetsByUserId(Guid userId)
         {
-            var tweets = _context.Tweets.Where(t => t.UserId == userId).ToList();
-            _context.Tweets.RemoveRange(tweets);
-            _context.SaveChanges();
-            return tweets.Count;
+            return _tweets.RemoveAll(t => t.UserId == userId);
         }
 
         public Tweet? GetTweetById(Guid id)
         {
-            return _context.Tweets.SingleOrDefault(t => t.Id == id);
+            return _tweets.SingleOrDefault(t => t.Id == id);
         }
 
         public List<Tweet> GetTweets()
         {
-            return _context.Tweets.ToList();
+            return _tweets.ToList();
         }
 
         public List<Tweet> GetTweetsByUserId(Guid userId)
         {
-            return _context.Tweets.Where(t => t.UserId == userId).ToList();
+            return _tweets.Where(t => t.UserId == userId).ToList();
         }
     }
 }

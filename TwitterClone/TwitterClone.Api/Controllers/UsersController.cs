@@ -1,8 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+using TwitterClone.Api.Attributes;
+using TwitterClone.Api.Extensions;
 using TwitterClone.Application.Dtos;
 using TwitterClone.Application.Interfaces;
+using TwitterClone.Domain.Constants;
 
 namespace TwitterClone.Api.Controllers
 {
@@ -10,7 +13,7 @@ namespace TwitterClone.Api.Controllers
     // api/users
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize]
+    [Authorize]
     public class UsersController : ControllerBase
     {
 
@@ -25,7 +28,6 @@ namespace TwitterClone.Api.Controllers
 
         // GET /api/users
         [HttpGet]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(List<UserDto>), StatusCodes.Status200OK)]
         public IActionResult GetUsers()
         {
@@ -51,7 +53,6 @@ namespace TwitterClone.Api.Controllers
             return CreatedAtAction(nameof(GetUserById), new { id = createdUser.Id }, createdUser);
         }
 
-
         // GET /api/users/{id}
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
@@ -68,6 +69,26 @@ namespace TwitterClone.Api.Controllers
             return Ok(user);
         }
 
+        // GET /api/users/me
+        [HttpGet("me")]
+        [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult GetMe()
+        {
+            var user = _userService.GetUserById(User.GetUserId());
+            return user is null ? NotFound() : Ok(user);
+        }
+
+        // PUT /api/users/me
+        [HttpPut("me")]
+        [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult UpdateMe([FromBody] UpdateUserDto updateUserDto)
+        {
+            var user = _userService.UpdateUser(User.GetUserId(), updateUserDto);
+            return user is null ? NotFound() : Ok(user);
+        }
 
         // PUT /api/users/{id}
         [HttpPut("{id}")]
@@ -118,6 +139,26 @@ namespace TwitterClone.Api.Controllers
             }
 
             return NoContent();
+        }
+
+        // PUT /api/users/{id}/roles   body: { "roles": ["Moderator"] }
+        [HttpPut("{id}/roles")]
+        [HasPermission(PermissionNames.RolesManage)]
+        [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult SetRoles([FromRoute] Guid id, [FromBody] SetUserRolesDto setUserRolesDto)
+        {
+            var result = _userService.SetRoles(User.GetUserId(), User.IsInRole(RoleNames.SuperAdmin), id, setUserRolesDto.Roles);
+
+            return result.Status switch
+            {
+                SetRolesStatus.Ok => Ok(result.User),
+                SetRolesStatus.NotFound => NotFound(),
+                SetRolesStatus.InvalidRole => BadRequest(new { field = "roles", message = result.Error }),
+                _ => StatusCode(StatusCodes.Status403Forbidden, new { field = "roles", message = result.Error }),
+            };
         }
     }
 }

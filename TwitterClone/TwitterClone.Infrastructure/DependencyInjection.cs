@@ -16,12 +16,14 @@ namespace TwitterClone.Infrastructure
             // Switch to scoped when they are backed by a real database (e.g. EF Core DbContext).
 
             var connectionString = configuration.GetConnectionString("DefaultConnection");
+
             if (string.IsNullOrWhiteSpace(connectionString))
             {
-                throw new Exception("Database connection string is not found.!");
+                throw new Exception("Database connection string is not found");
             }
 
-            services.AddDbContext<TwitterCloneDBContext>(opt => opt.UseNpgsql(connectionString));
+            // For PostgreSQL, use Npgsql. For SQL Server, use UseSqlServer(connectionString).
+            services.AddDbContext<TwitterCloneDbContext>(options => options.UseNpgsql(connectionString));
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ITweetRepository, TweetRepository>();
@@ -31,9 +33,11 @@ namespace TwitterClone.Infrastructure
             services.AddScoped<IMessageRepository, MessageRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<IRetweetRepository, RetweetRepository>();
+            services.AddScoped<IRoleRepository, RoleRepository>();
+            services.AddScoped<IPermissionRepository, PermissionRepository>();
 
-            services.AddScoped<IPasswordHasher, PasswordHasher>();
             services.AddScoped<ITokenService, JwtTokenService>();
+            services.AddScoped<IPasswordHasher, PasswordHasher>();
 
             return services;
         }

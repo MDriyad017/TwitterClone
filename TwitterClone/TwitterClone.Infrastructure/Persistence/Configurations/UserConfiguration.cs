@@ -1,10 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TwitterClone.Domain.Entities;
 
 namespace TwitterClone.Infrastructure.Persistence.Configurations
@@ -14,10 +9,17 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
         public void Configure(EntityTypeBuilder<User> builder)
         {
             builder.HasKey(u => u.Id);
-            builder.Property(u => u.FirstName).IsRequired().HasMaxLength(50);
-            builder.Property(u => u.LastName).IsRequired().HasMaxLength(50);
+
+            builder.Property(u => u.FirstName).IsRequired();
+            builder.Property(u => u.LastName).IsRequired();
             builder.Property(u => u.Email).IsRequired();
             builder.Property(u => u.PasswordHash).IsRequired();
+            builder.HasMany(u => u.UserRoles).WithOne(ur => ur.User)
+                .HasForeignKey(u => u.UserId);
+
+            builder.Property(u => u.Username).IsRequired().HasMaxLength(15);
+            builder.Property(u => u.Bio).HasMaxLength(160);
+            builder.Property(u => u.AvatarUrl).HasMaxLength(200);
 
             builder.HasIndex(u => u.Email).IsUnique();
         }
